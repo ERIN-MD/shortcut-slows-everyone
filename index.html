@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- DRAFT COPY - rewrite in your own words before submitting -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A playable post: we built a 1-minute shortcut and everyone's trip got 16 minutes slower. Open it yourself and see why.">
+<title>The Shortcut That Slows Everyone Down</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="hero">
+  <p class="eyebrow">A playable post</p>
+  <h1>We built a 1-minute shortcut. Everyone got 16 minutes slower.</h1>
+  <p class="lede">Your delivery van, 4,000 drivers, one tiny new road. How? Predict first &mdash; then open it yourself.</p>
+  <ol class="progress">
+    <li>Predict</li>
+    <li>Open it</li>
+    <li>Your city</li>
+    <li>The twist</li>
+  </ol>
+</header>
+
+<main class="layout" id="main">
+
+  <section class="map-panel" aria-label="Live diagram of the routes">
+    <div id="map-wrap">
+      <canvas id="map" width="1120" height="680" role="img" aria-label="Transit-style diagram of the city: the upper road in teal meets a fixed 45-minute bridge on the east, the lower road in coral leaves a fixed 45-minute bridge on the west, and an amber dashed shortcut links the two midpoints. Dots represent drivers flowing along the routes."></canvas>
+    </div>
+    <div class="readouts">
+      <div class="readout readout-hero"><span class="readout-label">Average trip</span><strong id="avg-time">65 min</strong></div>
+      <div class="readout"><span class="readout-label">Upper route</span><strong id="upper-time">65 min</strong></div>
+      <div class="readout"><span class="readout-label">Lower route</span><strong id="lower-time">65 min</strong></div>
+      <div class="readout"><span class="readout-label">Shortcut route</span><strong id="zigzag-time">&mdash;</strong></div>
+    </div>
+    <div class="btn-row compare-row" role="group" aria-label="Compare before and after the shortcut">
+      <button id="compare-before" type="button">Before: no shortcut</button>
+      <button id="compare-after" type="button">After: shortcut open</button>
+    </div>
+    <p id="live" class="sr-only" aria-live="polite"></p>
+    <p class="map-note small">Crowded road = drivers on it &divide; 100 min. Bridges = flat 45. Shortcut = flat 1 (until you redesign it below).</p>
+  </section>
+
+  <section class="stage-panel">
+
+    <section class="stage" id="stage-1">
+      <p class="chapter">01 &middot; Predict</p>
+      <h2>Your morning, before the shortcut</h2>
+      <p>You and 3,999 other drivers cross town. Two ways: a crowded road plus a 45-minute bridge, either way round. Everyone splits evenly &mdash; <strong>65 minutes</strong>, whichever you pick.</p>
+      <p>The city is about to open a 1-minute link between the two midpoints, skipping both bridges. What happens to the average trip?</p>
+      <div class="btn-row">
+        <button class="predict-btn" data-predict="faster" type="button">Faster, obviously</button>
+        <button class="predict-btn" data-predict="same" type="button">About the same</button>
+        <button class="predict-btn" data-predict="slower" type="button">Slower?!</button>
+      </div>
+      <p id="predict-result" class="result" aria-live="polite">Lock in a prediction to unlock the opening ceremony.</p>
+      <p id="baseline-result" class="result info" aria-live="polite"></p>
+    </section>
+
+    <section class="stage" id="stage-2">
+      <p class="chapter">02 &middot; Open it yourself</p>
+      <h2>Cut the ribbon</h2>
+      <p>No lecture. Press the button and watch 4,000 drivers react to your brand-new shortcut.</p>
+      <div class="btn-row">
+        <button id="shortcut-toggle" class="big-btn" type="button" aria-pressed="false" disabled>Open the shortcut</button>
+      </div>
+      <p id="shortcut-result" class="result" aria-live="polite">The shortcut is built, painted, and waiting. Predict above, then open it.</p>
+    </section>
+
+    <section class="stage" id="stage-3">
+      <p class="chapter">03 &middot; Your city</p>
+      <h2>Now design it better</h2>
+      <p>You're the city now. Change the traffic, slow the shortcut down, charge a toll, close the road &mdash; or dispatch drivers yourself. <strong>Challenge: average under 66 minutes with the shortcut open.</strong> Then hunt the true optimum.</p>
+      <div class="control-group">
+        <label for="drivers">Drivers crossing</label>
+        <output id="drivers-out" for="drivers">4,000</output>
+        <input type="range" id="drivers" name="drivers" min="1000" max="6000" step="250" value="4000">
+      </div>
+      <div class="control-group">
+        <label for="zigzag-share">Share you send via shortcut</label>
+        <output id="share-out" for="zigzag-share">0%</output>
+        <input type="range" id="zigzag-share" name="zigzag-share" min="0" max="100" step="1" value="0">
+      </div>
+      <div class="control-group">
+        <label for="shortcut-min">Shortcut takes</label>
+        <output id="shortcut-min-out" for="shortcut-min">1 min</output>
+        <input type="range" id="shortcut-min" name="shortcut-min" min="1" max="20" step="1" value="1">
+      </div>
+      <div class="control-group">
+        <label for="toll">Toll (minutes of your time)</label>
+        <output id="toll-out" for="toll">0 min</output>
+        <input type="range" id="toll" name="toll" min="0" max="20" step="1" value="0">
+      </div>
+      <div class="btn-row">
+        <button id="free-choice-btn" type="button">Let everyone choose freely</button>
+        <button id="dispatch-btn" type="button">Dispatch for the best average</button>
+      </div>
+      <p id="challenge-result" class="result" aria-live="polite"></p>
+      <p>Best possible here: <strong id="best-avg">none yet</strong> &middot; Your best so far: <strong id="your-best">none yet</strong></p>
+    </section>
+
+    <section class="stage" id="stage-4">
+      <p class="chapter">04 &middot; The twist</p>
+      <h2>Nobody made a mistake</h2>
+      <p>Every driver picked the fastest-looking route. That's exactly the problem: one more car on the shortcut slows <em>two</em> crowded roads at once, and no single driver feels that cost. Small selfish choices, worse world for everyone &mdash; including you.</p>
+      <p>Quick check: the city rips the shortcut out. Average trip goes from 81 minutes to&hellip;</p>
+      <div class="btn-row">
+        <button class="quiz-btn" data-quiz="a" type="button">About 65 &mdash; faster without it</button>
+        <button class="quiz-btn" data-quiz="b" type="button">About 81 &mdash; no change</button>
+        <button class="quiz-btn" data-quiz="c" type="button">About 95 &mdash; much slower</button>
+      </div>
+      <p id="quiz-result" class="result" aria-live="polite"></p>
+      <p class="takeaway">This is <strong>Braess's paradox</strong>: adding a fast link to a crowded network can slow every trip through it &mdash; and removing it can be the fastest thing a city ever does. Try the Before/After flip above the map. Feel that?</p>
+      <div class="btn-row">
+        <button id="reset-btn" type="button">Reset the city</button>
+      </div>
+    </section>
+
+  </section>
+</main>
+
+<footer>
+  <p>Draft copy for a Hack Club explorable explanation. The story numbers are set; the words are not &mdash; rewrite in your own words before submitting.</p>
+</footer>
+</body>
+</html>
